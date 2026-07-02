@@ -1,11 +1,19 @@
 #include <M5Unified.h>
+#include <FastLED.h>
 #include <WiFi.h>
 #include <WebServer.h>
 
 // ---- 設定 ----
 const char* AP_SSID = "AtomMatrix-Magnet";
 const char* AP_PASS = "00000000";      // 8文字以上必須
-const int SIG_PIN = 33;                // Grove白線(G32)を使用
+const int SIG_PIN = 33;                // Grove白線(G33)を使用
+
+// Atom Matrix 内蔵LED
+const int MATRIX_LED_PIN = 27;
+const int NUM_LEDS = 25;
+const int LED_BRIGHTNESS = 20;
+
+CRGB leds[NUM_LEDS];
 
 WebServer server(80);
 int currentPWM = 0;
@@ -24,7 +32,7 @@ const char* HTML_PAGE = R"rawliteral(
   </style>
 </head>
 <body>
-  <div id="val"></div>
+  <div id="val">0</div>
   <input type="range" min="0" max="255" value="0" id="slider">
   <script>
     const slider = document.getElementById('slider');
@@ -38,6 +46,20 @@ const char* HTML_PAGE = R"rawliteral(
 </html>
 )rawliteral";
 
+// PWM値: 0 = 青、255 = 赤
+void updateMatrixLED(int value) {
+    value = constrain(value, 0, 255);
+  
+    uint8_t red  = value;
+    uint8_t blue = 255 - value;
+  
+    for (int i = 0; i < NUM_LEDS; i++) {
+      leds[i] = CRGB(red, 0, blue);
+    }
+  
+    FastLED.show();
+  }
+
 void handleRoot() {
   server.send(200, "text/html", HTML_PAGE);
 }
@@ -47,6 +69,7 @@ void handleSet() {
     currentPWM = server.arg("value").toInt();
     currentPWM = constrain(currentPWM, 0, 255);
     analogWrite(SIG_PIN, currentPWM);
+    updateMatrixLED(currentPWM);
   }
   server.send(200, "text/plain", "OK");
 }
@@ -57,6 +80,13 @@ void setup() {
 
   pinMode(SIG_PIN, OUTPUT);
   analogWrite(SIG_PIN, 0);
+
+  // Atom Matrix の5×5 LEDを初期化
+  FastLED.addLeds<NEOPIXEL, MATRIX_LED_PIN>(leds, NUM_LEDS);
+  FastLED.setBrightness(LED_BRIGHTNESS);
+  
+  // 初期値 0 は青
+  updateMatrixLED(0);
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS);
