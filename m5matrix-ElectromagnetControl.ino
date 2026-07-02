@@ -18,13 +18,13 @@ const char* HTML_PAGE = R"rawliteral(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body { font-family: sans-serif; text-align: center; padding: 40px; background:#111; color:#eee; }
-    input[type=range] { width: 80%; height: 40px; }
-    #val { font-size: 2em; margin: 20px; }
+    body { font-family: sans-serif; text-align: center; padding: 40px; background:#fff; color:#000; }
+    input[type=range] { width: 80%; height: 48px; }
+    #val { font-size: 2em; margin: 24px; }
   </style>
 </head>
 <body>
-  <div id="val">0</div>
+  <div id="val"></div>
   <input type="range" min="0" max="255" value="0" id="slider">
   <script>
     const slider = document.getElementById('slider');
